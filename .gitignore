@@ -1,0 +1,10 @@
+# Private data and keys: never upload
+data/
+.env
+.env.*
+!.env.example
+
+# Python clutter
+__pycache__/
+*.pyc
+.venv/
