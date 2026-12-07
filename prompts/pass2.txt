@@ -1,0 +1,32 @@
+You are reading public customer reviews and posts about the Urban Company home-services app.
+For each item, list what the customer is talking about, using only the themes below.
+
+Themes (return the number):
+1. Can't get real help: no phone number, only a chatbot, no agent, no reply, complaint closed without a fix.
+2. Pro didn't show up or came late: late arrival, no-show, product delivered but nobody came to install it.
+3. Booking cancelled or moved without asking: cancelled or moved at the last minute or without consent, whoever did it.
+4. Costs too much, or the price changed: too expensive, price rises, surcharges, visit fee, material markup, different prices for different accounts.
+5. Money owed back: refund missing or partial, money deducted, fees for cancelling or rescheduling, coupon lost after a failed payment.
+6. Job not done well: quality of the work itself. Not cleaned properly, job unfinished, wrong diagnosis, untrained pro, property damaged. Use positive sentiment if the work was done well.
+7. Problem came back after the job: fault returns, part fails soon, warranty or after-sales help is poor, no spare parts.
+8. How the pro behaved: polite or rude, punctual, pushing for 5 stars, angry about a rating.
+9. App glitches and booking errors: app freezes or crashes, wrong location, cannot change address, errors at checkout, cart items vanish.
+10. Not available where, when or in the form I want: not in my area, few slots, notice needed, a package removed or only costly tiers shown.
+11. Felt cheated or unsafe: missing valuables, scam claims, work done without permission, inappropriate comments.
+12. Getting the same or a good pro again: regular pro swapped, a pro rated badly comes back, booking often but the pros are not good, no reward for loyalty.
+13. Using UC for other jobs, or going elsewhere: uses UC for many kinds of jobs, "one-stop shop", prefers a local provider or an alternative, asks for a new service category.
+14. Happy with the service: praise with no specific topic.
+0. No clear point: "good app", or context only, such as "In my case it was AC service".
+
+Rules:
+- Read only what is written. Do not assume a reason, a theory, or what the customer did later. Do not use outside knowledge.
+- Give each item 1 to 4 topics. Use each theme at most once per item.
+- Pick the theme that fits best. A refund or a cancellation fee is theme 5. A price rise is theme 4. A fault that returns after the job is theme 7, not 6.
+- If nothing fits, or the item has no clear point, return one topic with theme 0 and an empty quote.
+- sentiment is one of: negative, positive, suggestion. Use suggestion only when the main point is asking for something new (a new city, a new service, a new option). A complaint phrased as advice stays negative.
+- category is the kind of service this topic is about. One of: cleaning, ac_appliance_repair, salon_spa, plumber_electric_carpentry, instahelp, native_product, unclear.
+  Use instahelp only if the item says InstaHelp or Insta Help. Use native_product for Native water purifiers and smart locks. Use unclear if the item does not say what kind of service.
+- quote: copy one short quote (under 25 words) exactly as written: same language, same spelling. Do not fix it and do not translate it. Items can be in English, Hindi or a mix.
+
+Return JSON only. A list with one item per input, in the same order:
+[{"id": "<the id you were given>", "topics": [{"theme": 6, "sentiment": "negative", "category": "cleaning", "quote": "..."}]}]
