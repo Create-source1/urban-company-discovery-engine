@@ -14,7 +14,7 @@ Themes (return the number):
 10. Not available where, when or in the form I want: not in my area, few slots, notice needed, a package removed or only costly tiers shown.
 11. Felt cheated or unsafe: missing valuables, scam claims, work done without permission, inappropriate comments.
 12. Getting the same or a good pro again: regular pro swapped, a pro rated badly comes back, booking often but the pros are not good, no reward for loyalty.
-13. Using UC for other jobs, or going elsewhere: uses UC for many kinds of jobs, "one-stop shop", prefers a local provider or an alternative, asks for a new service category.
+13. Booking again, other jobs, or going elsewhere: books the same service again or regularly, uses UC for many kinds of jobs, "one-stop shop", prefers a local provider or an alternative, asks for a new service category.
 14. Happy with the service: praise with no specific topic.
 0. No clear point: "good app", or context only, such as "In my case it was AC service".
 

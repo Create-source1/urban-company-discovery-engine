@@ -64,7 +64,16 @@ def main():
         print("Could not find the id or text column. Columns are:", list(df.columns))
         print("Run again with the text column name as the third argument.")
         sys.exit(1)
-    df = df.dropna(subset=[text_col]).reset_index(drop=True)
+
+
+    # fill gaps from other text-like columns, and warn about any row with no text
+    alt = [c for c in df.columns if c != text_col and any(k in c.lower() for k in ("text", "review", "body", "content"))]
+    for c in alt:
+        df[text_col] = df[text_col].where(df[text_col].notna() & (df[text_col].astype(str).str.strip() != ""), df[c])
+    empty = df[df[text_col].isna() | (df[text_col].astype(str).str.strip() == "")]
+    if len(empty):
+        print("WARNING: dropped", len(empty), "rows with no text:", list(empty[id_col]))
+    df = df.drop(empty.index).reset_index(drop=True)
 
     prompt = open("prompts/pass2.txt", encoding="utf-8").read()
     names = load_themes(prompt)
@@ -77,7 +86,7 @@ def main():
         chunk = df.iloc[start:start + BATCH]
         payload = [{"id": r[id_col], "text": r[text_col]} for _, r in chunk.iterrows()]
         data = None
-        for attempt in range(3):
+        for attempt in range(6):
             try:
                 resp = client.models.generate_content(
                     model=MODEL,
@@ -92,7 +101,7 @@ def main():
             except Exception as e:
                 print("batch", start, "attempt", attempt + 1, "failed:", str(e)[:120])
                 data = None
-                time.sleep(20)
+                time.sleep(30 * (attempt + 1))
         if data is None:
             failed.extend(list(chunk[id_col]))
             continue
@@ -114,12 +123,17 @@ def main():
             "category", "quote", "quote_found", "valid"]
     if len(out):
         out = out[cols]
-    out.to_csv(name, index=False, encoding="utf-8-sig")
+    try:
+        out.to_csv(name, index=False, encoding="utf-8-sig")
+    except PermissionError:
+        name = f"data/out/pass2_{tag}_{int(time.time())}.csv"
+        out.to_csv(name, index=False, encoding="utf-8-sig")
+        print("The usual file was open in another program, so I saved to", name)
 
     done = set(out["id"]) if len(out) else set()
     missing = [i for i in df[id_col] if i not in done]
     print("Items sent:", len(df), "| Items with output:", len(done),
-          "| Topics:", len(out), "| Batches failed:", len(failed))
+          "| Topics:", len(out), "| Items in failed batches:", len(failed))
     print("Items with no output (rerun these):", len(missing))
     if len(out):
         print("Quotes not found in the item:", int((out["quote_found"] == False).sum()))
