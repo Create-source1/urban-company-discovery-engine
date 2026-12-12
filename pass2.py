@@ -75,6 +75,17 @@ def main():
         print("WARNING: dropped", len(empty), "rows with no text:", list(empty[id_col]))
     df = df.drop(empty.index).reset_index(drop=True)
 
+
+    # resume: skip items already saved in an earlier run with the same name
+    os.makedirs("data/out", exist_ok=True)
+    old = pd.DataFrame()
+    old_name = f"data/out/pass2_{tag}.csv"
+    if os.path.exists(old_name):
+        old = pd.read_csv(old_name, encoding="utf-8-sig")
+        df = df[~df[id_col].isin(set(old["id"]))].reset_index(drop=True)
+        print("Resuming:", old["id"].nunique(), "items already done,", len(df), "left")
+
+
     prompt = open("prompts/pass2.txt", encoding="utf-8").read()
     names = load_themes(prompt)
     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
@@ -123,6 +134,7 @@ def main():
             "category", "quote", "quote_found", "valid"]
     if len(out):
         out = out[cols]
+        out = pd.concat([old, out], ignore_index=True)
     try:
         out.to_csv(name, index=False, encoding="utf-8-sig")
     except PermissionError:
